@@ -77,18 +77,23 @@
           INK.pin(tl, "#s06-mains", t(0, 11) - 0.1, { rot: 4, dur: 0.4 }); // « danser »
           tl.set("#s06-a", { opacity: 0 }, 67.6 - S);                       // coupure nette
           // B. « Le duc de Nemours. » mot par mot, le point final est le point rouge
-          INK.seqIn(tl, root.querySelectorAll("#s06-titre span:not(#s06-point)"), [68.0 - S, 68.3 - S, 68.6 - S, 68.9 - S]);
-          tl.fromTo("#s06-point", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.5)" }, 69.5 - S);
+          //    (pas de voix ici : chaque mot tombe sur un temps de la musique, le point sur le cinquième)
+          const tt = INK.beatsFrom(67.75 - S, S, 5);
+          INK.seqIn(tl, root.querySelectorAll("#s06-titre span:not(#s06-point)"), tt.slice(0, 4));
+          tl.fromTo("#s06-point", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.5)" }, tt[4]);
           tl.set("#s06-titre", { opacity: 0 }, 70.4 - S);
           // C. 70,6 : Nemours claque, un cercle d'encre se referme
           INK.cut(tl, "#s06-c", 70.6 - S);
           tl.fromTo("#s06-nemours", { scale: 1.12 }, { scale: 1, duration: 0.18, ease: "expo.out" }, 70.6 - S);
           INK.draw(tl, $("#s06-cercle"), 70.62 - S, 0.2, "power3.out");
           tl.fromTo("#s06-c", { scale: 1 }, { scale: 1.025, duration: t(3, 0) - 0.1 - (70.6 - S), ease: "none" }, 70.6 - S); // lente poussée
-          tl.fromTo("#s06-elle", { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.9, ease: "power2.out" }, 72.6 - S);
-          INK.draw(tl, $("#s06-ovale-elle"), 72.9 - S, 0.6, "power2.out");
+          const tE = INK.beat(72.6 - S, S);
+          tl.fromTo("#s06-elle", { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.9, ease: "power2.out" }, tE);
+          INK.draw(tl, $("#s06-ovale-elle"), INK.beatsFrom(tE + 0.1, S, 1)[0], 0.6, "power2.out");
           // « Toute la cour les regarde » : les yeux s'ouvrent tout autour
-          Array.from(yeux.children).forEach((g, i) => tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: 0.06 }, t(1, 0) - 0.05 + i * 0.032));
+          //    par vagues, une par temps musical (la 1re sur « Toute »)
+          const vy = INK.beatsFrom(INK.beat(t(1, 0) - 0.05, S), S, 4);
+          Array.from(yeux.children).forEach((g, i) => tl.fromTo(g, { opacity: 0 }, { opacity: 1, duration: 0.06 }, vy[i % 4] + Math.floor(i / 4) * 0.01));
           // « Eux ne voient qu'eux » : un trait les relie, le reste devient gris
           INK.draw(tl, $("#s06-lien"), t(2, 0) - 0.05, 0.6, "power2.inOut");
           tl.to(yeux, { opacity: 0.28, duration: 0.5, ease: "power1.inOut" }, t(2, 0));

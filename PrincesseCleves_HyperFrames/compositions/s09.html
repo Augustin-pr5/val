@@ -104,14 +104,19 @@
           INK.wordsIn(tl, root.querySelectorAll("#s09-m2 span"), P[1], S);
           // Les rumeurs. (118,85) : l'éventail et des ondes d'encre
           tl.fromTo("#s09-eventail", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.25, ease: "expo.out" }, cuts[2]);
-          ["#s09-o1", "#s09-o4", "#s09-o2", "#s09-o5", "#s09-o3", "#s09-o6"].forEach((id, k) => INK.draw(tl, $(id), 118.85 - S + Math.floor(k / 2) * 0.12, 0.22, "power2.out"));
+          //    les ondes partent en deux vagues, sur deux temps de la musique
+          const vo = INK.beatsFrom(cuts[2], S, 2);
+          [["#s09-o1", "#s09-o4"], ["#s09-o2", "#s09-o5"]].forEach((pr, k) => pr.forEach((id) => INK.draw(tl, $(id), vo[0] + k * 0.08, 0.22, "power2.out")));
+          ["#s09-o3", "#s09-o6"].forEach((id) => INK.draw(tl, $(id), vo[1], 0.22, "power2.out"));
           INK.wordsIn(tl, root.querySelectorAll("#s09-m3 span"), P[2], S);
           // Chaque regard est un piège. (119,7) : un œil pris dans une toile
           INK.draw(tl, $("#s09-paupiere"), cuts[3], 0.25, "power2.out");
           INK.draw(tl, $("#s09-iris"), cuts[3] + 0.12, 0.2, "power2.out");
           tl.fromTo("#s09-pupille", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.2, ease: "back.out(2)" }, cuts[3] + 0.25);
-          toile.querySelectorAll(".rayon").forEach((p, k) => INK.draw(tl, p, 119.7 - S + k * 0.025, 0.25, "power2.out"));
-          toile.querySelectorAll(".fil").forEach((p, k) => INK.draw(tl, p, 119.7 - S + 0.35 + k * 0.18, 0.4, "power1.inOut"));
+          //    les rayons jaillissent sur un temps, puis un fil de toile par temps
+          const vt = INK.beatsFrom(INK.beat(119.7 - S, S), S, 4);
+          toile.querySelectorAll(".rayon").forEach((p, k) => INK.draw(tl, p, vt[0] + k * 0.02, 0.25, "power2.out"));
+          toile.querySelectorAll(".fil").forEach((p, k) => INK.draw(tl, p, vt[k + 1], 0.32, "power2.out"));
           INK.wordsIn(tl, root.querySelectorAll("#s09-m4 span"), P[3], S);
           // Alors elle fuit la cour. Elle fuit Paris. : le carrosse file, la route se dessine
           tl.fromTo("#s09-carrosse", { x: -760 }, { x: 330, duration: t(5, 0) - cuts[4], ease: "power2.out" }, cuts[4]);

@@ -37,6 +37,9 @@
       const tl = gsap.timeline({ paused: true });
       // cartons successifs : [début, fin] en temps absolu
       const slots = [[186.6, 190.2], [190.4, 193.6], [193.8, 197.2], [197.4, 201.8], [202.0, 205.2], [205.4, 208.4], [208.6, 212.1]];
+      // entrées des cartons calées sur les temps de la musique tant qu'il y en a ; chaque sortie finit à l'entrée suivante
+      for (let k = 0; k < slots.length; k++) slots[k][0] = INK.beat(slots[k][0] - S, S, 0.12) + S;
+      for (let k = 0; k < slots.length - 1; k++) slots[k][1] = slots[k + 1][0] - 0.2;
       slots.forEach(([a, b], k) => {
         const el = "#s18-c" + (k + 1);
         tl.fromTo(el, { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, a - S);

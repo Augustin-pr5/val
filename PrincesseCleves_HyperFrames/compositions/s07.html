@@ -190,6 +190,8 @@
 
         // ===== F. coupe franche : trois gros mots, chacun barré de rouge =====
         const tCut = t(2, 0) - 0.16;
+        // travelling très lent sur tout le passage médiéval, ancré sur le bord droit (marges ≥ 95 px)
+        tl.fromTo("#s07-monde1", { scale: 1, transformOrigin: "1830px 336px" }, { scale: 1.03, duration: tCut, ease: "none" }, 0);
         tl.set("#s07-monde1", { opacity: 0 }, tCut);
         tl.set("#s07-mots", { opacity: 0 }, 0);
         tl.set("#s07-mots", { opacity: 1 }, tCut);

@@ -4,11 +4,11 @@
     @font-face { font-family: "IM FELL English"; src: url("assets/fonts/IMFellEnglish-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
     #root { position: absolute; inset: 0; overflow: hidden; }
     /* temps 1 : Henri II, « 1558. » */
-    #s03-henri { left: 150px; top: 120px; width: 430px; height: 566px; overflow: hidden; }
-    #s03-henri img { object-position: 50% 0%; height: 106%; }
-    #s03-cartel-henri { left: 156px; top: 712px; }
-    #s03-1558 { left: 690px; top: 150px; font-size: 260px; }
-    #s03-cour { left: 696px; top: 430px; font-size: 150px; font-weight: 700; line-height: 1.12; }
+    #s03-henri { left: 130px; top: 110px; width: 540px; height: 712px; overflow: hidden; }
+    #s03-henri img { object-position: 50% 0%; height: 106%; transform-origin: 43% 30%; }
+    #s03-cartel-henri { left: 136px; top: 846px; }
+    #s03-1558 { left: 760px; top: 150px; font-size: 260px; }
+    #s03-cour { left: 766px; top: 430px; font-size: 150px; font-weight: 700; line-height: 1.12; }
     /* temps 2 : l'arbre de la cour */
     #s03-arbre { position: absolute; inset: 0; transform-origin: 50% 35%; }
     .s03-port { width: 300px; height: 392px; top: 112px; overflow: hidden; }
@@ -72,6 +72,7 @@
       <div class="piece" id="s03-regard"><div class="cadre"><img src="assets/nb/ia_regard_larme.jpg" alt="Un regard" /></div></div>
       <svg class="encre" viewBox="0 0 1920 1080"><path id="s03-oeil" data-shape="circle" data-c="694,594" data-r="132,86" data-seed="131" style="stroke-width:6" /></svg>
     </div>
+    <svg class="encre balai" viewBox="0 0 1920 1080"><path id="s03-balai-trait" d="M -700 470 C 400 620, 1500 500, 2650 640" pathLength="1000" /></svg>
   </div>
   <script>
     (function () {
@@ -98,10 +99,13 @@
       });
 
       INK.fontsReady(['900 260px "Source Serif 4"', '700 150px "Source Serif 4"', '800 180px "Source Serif 4"', 'italic 34px "IM FELL English"']).then(() => {
+        // entrée : la scène démarre sous l'encre de S02 et l'efface
+        INK.balaiEntree(tl, $("#s03-balai-trait"), 0);
         // ===== temps 1 (19,6 → 23,6) : Henri II, « 1558. », « La cour du roi Henri II. »
         tl.set("#s03-temps1", { opacity: 1 }, 0);
         INK.pin(tl, "#s03-henri", 0.0, { rot: -1.2, dur: 0.35 });
         tl.fromTo("#s03-temps1", { scale: 1 }, { scale: 1.04, duration: 4.0, ease: "none" }, 0); // lente poussée de caméra
+        tl.fromTo("#s03-henri img", { scale: 1 }, { scale: 1.16, duration: 4.0, ease: "power1.inOut" }, 0); // et, dans le cadre, vers le visage du roi
         INK.fade(tl, "#s03-cartel-henri", 0.35);
         INK.cut(tl, "#s03-1558", t(0, 0) - 0.05);
         INK.wordsIn(tl, root.querySelectorAll("#s03-cour span"), P[1], S);
@@ -111,8 +115,10 @@
         INK.cut(tl, "#s03-temps2", 4.0);
         INK.pin(tl, "#s03-t-henri", 4.0, { rot: -1.2, dur: 0.3 });
         INK.pin(tl, "#s03-t-cath", 4.05, { rot: 1.0, dur: 0.3 });
-        INK.fade(tl, "#s03-ct-henri", 4.2); INK.fade(tl, "#s03-ct-cath", 4.25);
-        INK.draw(tl, $("#s03-l1"), 4.2, 0.35, "power2.out");
+        // cartels et trait d'union posés ensemble, sur le temps musical suivant la coupe
+        const tB = INK.beat(4.2, S);
+        INK.fade(tl, "#s03-ct-henri", tB); INK.fade(tl, "#s03-ct-cath", tB);
+        INK.draw(tl, $("#s03-l1"), tB, 0.35, "power2.out");
         INK.pin(tl, "#s03-t-marie", 25.0 - S, { rot: -1.4, dur: 0.25, from: 1.15 });
         INK.fade(tl, "#s03-ct-marie", 25.15 - S);
         INK.draw(tl, $("#s03-l2"), 25.0 - S, 0.2, "power2.in");
@@ -134,9 +140,13 @@
         INK.draw(tl, $("#s03-a2"), t(3, 4) + 0.25, 0.4, "power2.out"); INK.draw(tl, $("#s03-a2h"), t(3, 4) + 0.63, 0.12);
         tl.fromTo("#s03-etincelles-cadre", { opacity: 0 }, { opacity: 0.9, duration: 0.4 }, t(3, 6) - 0.1);
         const dots = Array.from(svg.querySelectorAll("circle"));
-        dots.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" }, t(3, 6) - 0.05 + i * 0.025));
+        // les points éclosent par vagues, une vague par temps musical (la 1re sur « rumeurs »)
+        const vagues = INK.beatsFrom(INK.beat(t(3, 6) - 0.05, S), S, 4);
+        dots.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: 0, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.5)" }, vagues[i % 4] + Math.floor(i / 4) * 0.012));
         INK.drift(tl, dots, t(3, 6), 2.2, 26, 77);
-        links.forEach((_, k) => INK.draw(tl, $("#s03-k" + k), t(3, 7) + k * 0.06, 0.28, "power1.out"));
+        // les traits se tirent par paquets, sur les trois temps suivants
+        const paquets = INK.beatsFrom(t(3, 7), S, 3);
+        links.forEach((_, k) => INK.draw(tl, $("#s03-k" + k), paquets[k % 3], 0.3, "power2.out"));
         tl.set(["#s03-temps2"], { opacity: 0 }, t(4, 0) - 0.12);
 
         // ===== temps 4 (32,1 → 36,0) : « Ici, une réputation se perd en un regard. »

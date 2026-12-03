@@ -75,3 +75,7 @@
 /* médaillon ovale : le personnage est découpé dans un ovale, dont le contour est tracé à l'encre */
 .medaillon { position: absolute; overflow: hidden; border-radius: 50%; }
 .medaillon > img { position: absolute; display: block; }
+
+/* balayage d'encre entre deux scènes : un trait si large qu'il couvre tout l'écran */
+.encre.balai { z-index: 50; }
+.encre.balai path { stroke: #161412; stroke-width: 1500; stroke-linecap: round; fill: none; }

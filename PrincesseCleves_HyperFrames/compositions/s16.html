@@ -18,7 +18,9 @@
       const tl = gsap.timeline({ paused: true });
       const root = document.querySelector('[data-composition-id="s16"]');
       // « Son choix, » (177,9) / « personne ne l'a vu venir. » (178,7), mot par mot
-      INK.seqIn(tl, root.querySelectorAll(".mots span"), [177.9, 178.2, 178.7, 178.98, 179.2, 179.42, 179.66].map((x) => x - S));
+      //    sur la musique : « Son », « choix, », « personne » sur trois temps, la fin de phrase en croches
+      const b0 = INK.beatsFrom(177.9 - S - 0.1, S, 4), cr = (b0[3] - b0[2]) / 2;
+      INK.seqIn(tl, root.querySelectorAll(".mots span"), [b0[0], b0[1], b0[2], b0[2] + cr, b0[3], b0[3] + cr, b0[3] + 2 * cr]);
       // lente poussée de caméra : la phrase ne reste jamais figée
       tl.fromTo("#s16-bloc", { scale: 1 }, { scale: 1.06, duration: 4.7, ease: "none" }, 0);
       tl.set(["#s16-l1", "#s16-l2"], { opacity: 0 }, 182.2 - S);

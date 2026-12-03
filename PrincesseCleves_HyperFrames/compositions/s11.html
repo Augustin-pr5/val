@@ -48,8 +48,8 @@
       tl.to("#s11-ondes", { opacity: 0, duration: 0.25 }, tm);
       tl.to("#s11-ombre", { opacity: 0, duration: 0.35, ease: "power2.in" }, tm);
       INK.unpin(tl, "#s11-jardin", tm + 0.1, { dx: 0, dy: 140, dur: 0.4 });
-      INK.pin(tl, "#s11-masson", tm + 0.45, { rot: 1, dur: 0.5 });
-      INK.fade(tl, "#s11-cartel", tm + 0.8);
+      INK.pin(tl, "#s11-masson", INK.beat(tm + 0.45, S), { rot: 1, dur: 0.5 });
+      INK.fade(tl, "#s11-cartel", INK.beatsFrom(INK.beat(tm + 0.45, S) + 0.1, S, 1)[0]);
       tl.fromTo("#s11-masson img", { scale: 1, transformOrigin: "50% 58%" }, { scale: 1.2, duration: 4.7, ease: "power1.inOut" }, tm + 0.5); // la caméra s'approche de l'aveu
       window.__timelines["s11"] = tl;
     })();

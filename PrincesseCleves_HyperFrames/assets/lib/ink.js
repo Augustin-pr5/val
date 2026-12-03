@@ -128,6 +128,15 @@
     tl.fromTo(el, { strokeDashoffset: 0 }, { strokeDashoffset: -1000, duration: dur, ease: ease || 'power2.in', immediateRender: false }, t);
   };
 
+  /* Balayage d'encre entre deux scènes (jamais superposées) : la scène qui sort couvre tout l'écran
+     d'un très large trait, plein à tFin (sa dernière image) ; la scène qui entre démarre sous l'encre
+     et l'efface dans le sens du tracé. Tracé : svg.encre.balai > path (pathLength 1000). */
+  INK.balaiSortie = function (tl, el, tFin) { INK.draw(tl, el, tFin - 0.3, 0.28, 'power2.in'); };
+  INK.balaiEntree = function (tl, el, t0) {
+    tl.set(el, { opacity: 1, strokeDasharray: '1000 2000', strokeDashoffset: 0 }, 0);
+    tl.fromTo(el, { strokeDashoffset: 0 }, { strokeDashoffset: -1000, duration: 0.3, ease: 'power2.out', immediateRender: false }, (t0 || 0) + 0.02);
+  };
+
   // Mots de la transcription (words.json → window.WORDS = [[texte, début, fin, scène, phrase], …])
   INK.words = function (scene, phrase) {
     return (window.WORDS || []).filter(function (w) { return w[3] === scene && (phrase == null || w[4] === phrase); });
@@ -146,6 +155,19 @@
     }
   };
   INK.wordTime = function (words, i, sceneStart) { return words[i][1] - sceneStart; };
+  /* Cale un instant LOCAL de scène sur le temps musical le plus proche (window.BEATS),
+     seulement s'il est à moins de `max` s ; sinon l'instant reste tel quel. */
+  INK.beat = function (tLocal, S, max) {
+    const B = window.BEATS || [], a = tLocal + S; let best = a, d = max == null ? 0.2 : max;
+    for (let i = 0; i < B.length; i++) { const e = Math.abs(B[i] - a); if (e <= d) { d = e; best = B[i]; } }
+    return best - S;
+  };
+  /* Les n temps musicaux (locaux) à partir de tLocal. */
+  INK.beatsFrom = function (tLocal, S, n) {
+    const B = window.BEATS || [], out = [];
+    for (let i = 0; i < B.length && out.length < n; i++) if (B[i] - S >= tLocal - 0.02) out.push(B[i] - S);
+    return out;
+  };
 
   // Surlignage au marqueur rouge : l'élément .mk balaie de gauche à droite en 0,3 s
   INK.highlight = function (tl, mk, t, dur) {
@@ -259,6 +281,13 @@
     // karaoké : chaque mot est noir 0,05 s avant son début
     INK.karaoke(tl, kws, W, S, cfg.karaoke);
     Array.prototype.forEach.call(page.querySelectorAll('.mk'), function (mk) { INK.highlight(tl, mk, t(+mk.dataset.w) - 0.05, 0.3); });
+    // à chaque mot surligné, la caméra avance d'un cran vers la ligne lue (et y reste)
+    var sc = 1, pushK = cfg.pousse != null ? cfg.pousse : 0.035;
+    tl.set(stage, { scale: 1, transformOrigin: cfg.ox + 'px ' + cfg.oy + 'px' }, 0);
+    Array.prototype.forEach.call(page.querySelectorAll('.mk'), function (mk) {
+      tl.fromTo(stage, { scale: sc }, { scale: sc + pushK, duration: 0.7, ease: 'power2.out', immediateRender: false }, t(+mk.dataset.w) - 0.05);
+      sc += pushK;
+    });
     // attribution : s'écrit sous la citation
     var attr = page.querySelectorAll('p.attribution .l'), last = lines[lines.length - 1];
     var ta = cfg.attrAt != null ? cfg.attrAt : t(last.w) + 0.25;

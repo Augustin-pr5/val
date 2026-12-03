@@ -46,6 +46,7 @@
       <div class="gros" id="s05-aimer">AIMER</div>
       <div class="gros" id="s05-estimer">ESTIMER</div>
     </div>
+    <svg class="encre balai" viewBox="0 0 1920 1080"><path id="s05-balai-trait" d="M -700 470 C 400 620, 1500 500, 2650 640" pathLength="1000" /></svg>
   </div>
   <script>
     (function () {
@@ -59,7 +60,9 @@
       INK.fontsReady(['900 200px "Source Serif 4"', 'italic 100px "IM FELL English"', 'italic 34px "IM FELL English"']).then(() => {
         (() => {
           // ===== temps 1
-          tl.fromTo("#s05-elle", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0.05);
+          // entrée : la scène démarre sous l'encre de S04 et l'efface ; la princesse est déjà là et glisse
+          INK.balaiEntree(tl, $("#s05-balai-trait"), 0);
+          tl.fromTo("#s05-elle", { opacity: 1, x: -60 }, { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" }, 0);
           // lentes poussées de caméra (les plans ne restent jamais figés ; marges de 80 px respectées)
           tl.fromTo("#s05-t1", { scale: 1, transformOrigin: "70% 50%" }, { scale: 1.04, duration: t(2, 0) - 0.12, ease: "none" }, 0);
           tl.fromTo("#s05-t2", { scale: 1, transformOrigin: "50% 50%" }, { scale: 1.03, duration: 61.9 - S - (t(2, 0) - 0.12), ease: "none" }, t(2, 0) - 0.12);
@@ -73,7 +76,7 @@
           INK.cut(tl, "#s05-t2", t(2, 0) - 0.12);
           tl.fromTo("#s05-elle2", { opacity: 0 }, { opacity: 1, duration: 0.2 }, t(2, 0) - 0.12);
           INK.pin(tl, "#s05-masson", t(2, 0) - 0.1, { rot: -1, dur: 0.45 });
-          INK.fade(tl, "#s05-cartel-masson", t(2, 0) + 0.25);
+          INK.fade(tl, "#s05-cartel-masson", INK.beat(t(2, 0) + 0.25, S));
           tl.fromTo("#s05-cleves", { opacity: 0, x: -180 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, t(2, 3) - 0.1); // Clèves entre
           INK.unpin(tl, "#s05-masson", t(3, 0) + 0.05, { dy: -40 });
           tl.to("#s05-cartel-masson", { opacity: 0, duration: 0.2 }, t(3, 0) + 0.05);

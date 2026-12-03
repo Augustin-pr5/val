@@ -38,6 +38,7 @@
     <div class="recadre" id="s04-reflet"><div id="s04-reflet-masque"><img src="assets/nb/ia_mere_conseil.png" alt="" /></div></div>
     <div class="recadre fondu-bg fondu-h" id="s04-mere"><img src="assets/nb/ia_mere_conseil.png" alt="Madame de Chartres conseille sa fille" /></div>
     <svg class="encre" viewBox="0 0 1920 1080"><path id="s04-ligne" data-shape="line" data-p="1500,556,1838,552" data-wobble="1.5" data-seed="151" style="stroke-width:2.5" /></svg>
+    <svg class="encre balai" viewBox="0 0 1920 1080"><path id="s04-balai-trait" d="M -700 470 C 400 620, 1500 500, 2650 640" pathLength="1000" /></svg>
   </div>
   <script>
     (function () {
@@ -54,6 +55,8 @@
         const tp = L.t(13) - 0.05;
         INK.draw(tl, $("#s04-ligne"), tp, 0.35, "power2.out");
         tl.fromTo("#s04-reflet", { opacity: 0, y: 0 }, { opacity: 0.42, y: 404, duration: 0.7, ease: "power2.out" }, tp + 0.1);
+        // sortie de la page : un grand trait d'encre couvre l'écran, plein à la dernière image (45,6 s)
+        INK.balaiSortie(tl, $("#s04-balai-trait"), 9.6);
         window.__timelines["s04"] = tl;
       });
     })();
